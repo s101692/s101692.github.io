@@ -136,7 +136,12 @@
         const accepted = await walletRead.hasAccepted(account);
 
         const who = `Konto: <b>${account}</b><br>Sieć: <b>${netName}</b><br>`;
-        if (!invited) return status(who + "To konto nie jest zaproszone na Strażnika tego portfela.", "err");
+        if (!invited) {
+          // Nowy Strażnik może podpisać zgodę jeszcze przed dodaniem: właściciel dołącza ją do swojego zlecenia
+          status(who + "To konto nie jest jeszcze Strażnikiem tego portfela. Jeśli właściciel prosi Cię o objęcie tej roli, podpisz zgodę poniżej (punkt 1).");
+          $("sign").disabled = false;
+          return;
+        }
 
         if (accepted) {
           status(who + "To konto jest Strażnikiem tego portfela. Możesz zatwierdzać prośby właściciela poniżej.", "ok");
